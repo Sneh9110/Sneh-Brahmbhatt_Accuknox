@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book Library</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f4f4;
+            color: #222;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        h1 { margin-bottom: 5px; }
+        .subtitle { color: #666; margin-top: 0; }
+
+        .box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* inputs + button sit on one line, and wrap nicely on small screens */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .row input[type=text] { flex: 1; min-width: 180px; }
+
+        input {
+            padding: 7px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            color: #222;
+        }
+        input[type=number] { width: 60px; }
+        button {
+            padding: 8px 14px;
+            background: #2f6fde;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover { background: #2559b5; }
+        button.grey { background: #888; }
+        button.grey:hover { background: #6f6f6f; }
+
+        .msg { padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .msg.ok { background: #e3f5e8; color: #1d6b3a; }
+        .msg.error { background: #fde8e8; color: #a02020; }
+
+        .count { color: #777; font-size: 14px; margin: 10px 0 0; }
+
+        /* table scrolls sideways on a phone instead of breaking the page */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+        th { background: #fafafa; white-space: nowrap; }
+        th a { color: #222; text-decoration: none; }
+        td a { color: #2f6fde; text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+        .year { text-align: right; white-space: nowrap; }
+        .empty { text-align: center; color: #888; padding: 25px; }
+
+        /* dark mode - follows the system setting */
+        @media (prefers-color-scheme: dark) {
+            body { background: #18181b; color: #e6e6e6; }
+            .subtitle, .count, .empty { color: #9a9aa3; }
+            .box { background: #222226; border-color: #33333a; }
+            input { background: #18181b; color: #e6e6e6; border-color: #44444c; }
+            th { background: #2a2a2f; }
+            th a { color: #e6e6e6; }
+            th, td { border-bottom-color: #33333a; }
+            td a { color: #7da2ff; }
+            .msg.ok { background: #1b3326; color: #7fd8a0; }
+            .msg.error { background: #3a1f1f; color: #ff9a9a; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Book Library</h1>
+    <p class="subtitle">Fetch books from the Open Library API, store them in SQLite, browse them here.</p>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+
+    <!-- fetch new books from the API -->
+    <div class="box">
+        <form method="post" action="/fetch" class="row">
+            <input type="text" name="query" placeholder="Fetch from API, e.g. python, tolkien, history" required>
+            <label>Limit: <input type="number" name="limit" value="20" min="1" max="100"></label>
+            <button type="submit">Fetch &amp; store</button>
+        </form>
+    </div>
+
+    <!-- books already in the db -->
+    <div class="box">
+        <form method="get" action="/" class="row">
+            <input type="text" name="q" value="{{ search }}" placeholder="Filter stored books by title or author">
+            <input type="hidden" name="sort" value="{{ sort }}">
+            <input type="hidden" name="dir" value="{% if desc %}desc{% else %}asc{% endif %}">
+            <button type="submit" class="grey">Filter</button>
+        </form>
+        <p class="count">Showing {{ books|length }} of {{ total }} stored</p>
+
+        {# clicking a header sorts by it, clicking the same one again flips the order #}
+        {% set flip = 'asc' if desc else 'desc' %}
+        <div class="table-wrap">
+        <table>
+            <tr>
+                <th><a href="/?q={{ search|urlencode }}&sort=title&dir={{ flip if sort == 'title' else 'asc' }}">
+                    Title {% if sort == 'title' %}{% if desc %}&#9660;{% else %}&#9650;{% endif %}{% endif %}</a></th>
+                <th><a href="/?q={{ search|urlencode }}&sort=author&dir={{ flip if sort == 'author' else 'asc' }}">
+                    Author {% if sort == 'author' %}{% if desc %}&#9660;{% else %}&#9650;{% endif %}{% endif %}</a></th>
+                <th class="year"><a href="/?q={{ search|urlencode }}&sort=publication_year&dir={{ flip if sort == 'publication_year' else 'asc' }}">
+                    Year {% if sort == 'publication_year' %}{% if desc %}&#9660;{% else %}&#9650;{% endif %}{% endif %}</a></th>
+            </tr>
+
+            {% for b in books %}
+            <tr>
+                <td><a href="https://openlibrary.org{{ b['api_id'] }}" target="_blank">{{ b['title'] }}</a></td>
+                <td>{{ b['author'] }}</td>
+                <td class="year">{{ b['publication_year'] or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="empty">
+                    {% if total %}
+                        No stored books match "{{ search }}".
+                    {% else %}
+                        No books yet, fetch some above.
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+
+        {% if total %}
+        <form method="post" action="/clear" onsubmit="return confirm('Delete all stored books?')" style="margin-top: 12px;">
+            <button type="submit" class="grey">Clear database</button>
+        </form>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>
