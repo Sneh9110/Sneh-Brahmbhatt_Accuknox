@@ -58,6 +58,14 @@ class FetchTests(unittest.TestCase):
             data = a.get_data()
         self.assertEqual(len(data), 10)
 
+    def test_error_messages_are_short(self):
+        resp = mock.Mock(status_code=404)
+        self.assertEqual(a.short_reason(requests.HTTPError(response=resp)), "HTTP 404")
+        self.assertEqual(a.short_reason(requests.ConnectTimeout()), "request timed out")
+        self.assertEqual(a.short_reason(requests.ConnectionError("long urllib3 stuff...")),
+                         "could not connect, check your internet")
+        self.assertEqual(a.short_reason(ValueError("bad json")), "response was not valid JSON")
+
     def test_uses_api_when_it_works(self):
         fake = mock.Mock()
         fake.json.return_value = [{"name": "FromApi", "score": 40}]

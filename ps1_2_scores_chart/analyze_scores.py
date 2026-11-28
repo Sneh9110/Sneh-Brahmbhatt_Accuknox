@@ -45,10 +45,25 @@ def get_data(use_local=False):
     try:
         return fetch_scores()
     except (requests.RequestException, ValueError) as e:
-        # ValueError covers the case where the response isn't valid json
-        print(f"Couldn't get data from the API ({e})")
+        print(f"Couldn't get data from the API ({short_reason(e)})")
         print(f"Falling back to local file {LOCAL_FILE}")
         return load_local()
+
+
+def short_reason(e):
+    # requests errors are really long (whole urllib3 chain), so just say
+    # what kind of problem it was. Timeout has to be checked before
+    # ConnectionError because a connect timeout counts as both
+    if isinstance(e, requests.Timeout):
+        return "request timed out"
+    if isinstance(e, requests.ConnectionError):
+        return "could not connect, check your internet"
+    if isinstance(e, requests.HTTPError) and e.response is not None:
+        return f"HTTP {e.response.status_code}"
+    if isinstance(e, ValueError):
+        # covers the case where the response isn't valid json
+        return "response was not valid JSON"
+    return type(e).__name__
 
 
 def clean(records):
