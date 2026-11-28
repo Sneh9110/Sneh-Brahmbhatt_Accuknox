@@ -1,0 +1,12 @@
+[
+  {"id": 1, "name": "Aarav", "score": 78},
+  {"id": 2, "name": "Diya", "score": 92},
+  {"id": 3, "name": "Kabir", "score": 65},
+  {"id": 4, "name": "Ananya", "score": 88},
+  {"id": 5, "name": "Rohan", "score": 54},
+  {"id": 6, "name": "Isha", "score": 81},
+  {"id": 7, "name": "Vihaan", "score": 70},
+  {"id": 8, "name": "Meera", "score": 95},
+  {"id": 9, "name": "Arjun", "score": 61},
+  {"id": 10, "name": "Sara", "score": 84}
+]
