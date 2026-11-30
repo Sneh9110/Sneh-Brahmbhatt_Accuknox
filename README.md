@@ -3,7 +3,11 @@
 **Candidate:** Sneh Brahmbhatt
 
 ## Overview
-<!-- 2–3 lines in your own words: what this repo contains -->
+This repo has my solutions for the AccuKnox AI Security Engineer Trainee assignment.
+Problem Statement 1 has three small Python programs (books API to SQLite, student scores
+average + bar chart, CSV import to SQLite) plus links to my most complex Python and
+database code. Assignment 2 has my written answers on LLM chatbots and vector databases,
+and Assignment 3 links a project I'm proud of.
 
 ## Setup
 ```bash
