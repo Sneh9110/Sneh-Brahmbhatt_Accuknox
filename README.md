@@ -53,4 +53,4 @@ See [assignment2/answers.md](assignment2/answers.md)
 See [assignment3/README.md](assignment3/README.md)
 
 ## Video walkthrough
-<!-- Google Drive link -->
+https://drive.google.com/drive/folders/1VRT8YykDqlmen_F4yclPlnk5OzUniSsA?usp=sharing
